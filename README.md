@@ -22,12 +22,12 @@ When a value is absent (not set), it resolves to the Microsoft default (unnatura
 
 - **PowerShell 7.6 or later** (`pwsh`) — install with `winget install Microsoft.PowerShell`, from the Microsoft Store, or from the [PowerShell releases](https://github.com/PowerShell/PowerShell/releases) page. The Windows in-box PowerShell 5.1 (`powershell.exe`) is not supported: the script refuses to start on it (`#Requires -Version 7.6`).
 - **Administrator rights** — the registry values live under `HKLM`, and the script refuses to run unelevated (`#Requires -RunAsAdministrator`).
+- **The shared console menu** — the arrow-key menus come from bevry-vibes/skills [scripts/menu.ps1](https://github.com/bevry-vibes/skills/blob/main/scripts/menu.ps1): keep a `skills` checkout next to this repo (the `~/Projects/vibes` layout), or allow the one-time download into `%LOCALAPPDATA%\bevry-vibes\`. Set `BEVRY_SKILLS_MENU` to point at a copy yourself.
 
 ## Files
 
 - `adjust-natural-scroll.ps1` — the main script (TUI + `list`/`set`).
-- `menu.ps1` — the reusable arrow-key menu it dot-sources; keep it next to the main script. You can use it standalone in your own scripts: `. "$PSScriptRoot\menu.ps1"`, then `Read-MenuChoice -Rows @('Alpha', 'Beta', 'Quit')` (returns the 0-based index, `-1` for Esc, `-2` for Ctrl+C). Running `pwsh menu.ps1` directly shows a demo. Same requirement: PowerShell 7.6+.
-- `menu-test.ps1` / `adjust-natural-scroll-test.ps1` — per-file function-level tests: the real functions are AST-extracted and exercised against a scratch registry key (`pwsh ./menu-test.ps1`, `pwsh ./adjust-natural-scroll-test.ps1`).
+- `adjust-natural-scroll-test.ps1` — per-file function-level tests: the real functions are AST-extracted and exercised against a scratch registry key (`pwsh ./adjust-natural-scroll-test.ps1`).
 - `PSScriptAnalyzerSettings.psd1` — analyzer configuration (the Write-Host rule is excluded repo-wide: styled host output is the intended interface here). Lint with `Invoke-ScriptAnalyzer -Path . -Settings .\PSScriptAnalyzerSettings.psd1`.
 
 ## Opening an elevated shell
@@ -102,7 +102,7 @@ Reconnect the device (or restart Windows) for the change to take effect.
 The error "running scripts is disabled on this system" comes from the execution policy, which PowerShell enforces **before the script file is even read** — so no directive inside a script can exempt it (there is no `#Requires` for it, by design). Your options:
 
 - **One run:** `pwsh -ExecutionPolicy Bypass -File .\adjust-natural-scroll.ps1`
-- **Persistent (current user):** `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` — scripts you create locally then run freely; files downloaded from the internet also need `Unblock-File` once (on both files — dot-sourcing loads `menu.ps1` as a script too).
+- **Persistent (current user):** `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` — scripts you create locally then run freely; files downloaded from the internet also need `Unblock-File` once (also the cached shared menu at `%LOCALAPPDATA%\bevry-vibes\skills\scripts\menu.ps1`, when it was downloaded — dot-sourcing loads it as a script too).
 
 ## Sample session (TUI)
 

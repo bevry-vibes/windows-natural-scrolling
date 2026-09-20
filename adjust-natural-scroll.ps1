@@ -93,16 +93,27 @@ $S = @{
 
 
 # ---------------------------------------------------------------------------
-# The arrow-key menu lives in menu.ps1 (dot-sourced; must sit next to this script). #Requires is evaluated for dot-sourced files too, but a failure only fails the source statement rather than the calling script, so verify the function actually arrived.
+# The arrow-key menu lives in bevry-vibes/skills scripts/menu.ps1 (the single source of truth - never vendor a copy). Resolution order: sibling checkout, cache, download. #Requires is evaluated for dot-sourced files too, but a failure only fails the source statement rather than the calling script, so verify the function actually arrived.
 # ---------------------------------------------------------------------------
-$menuPath = Join-Path $PSScriptRoot 'menu.ps1'
-if (-not (Test-Path $menuPath)) {
-	Write-Host "$($S.Failure)menu.ps1 not found (expected next to this script at $menuPath).$($S.Reset)"
-	exit 1
+$menuPath = $null
+foreach ($candidate in @(
+	$env:BEVRY_SKILLS_MENU,
+	(Join-Path $PSScriptRoot '../skills/scripts/menu.ps1')
+)) {
+	if ($candidate -and (Test-Path $candidate)) { $menuPath = $candidate; break }
+}
+if (-not $menuPath) {
+	$menuCacheDir = Join-Path $env:LOCALAPPDATA 'bevry-vibes/skills/scripts'
+	$menuCache = Join-Path $menuCacheDir 'menu.ps1'
+	if (-not (Test-Path $menuCache)) {
+		New-Item -ItemType Directory -Force -Path $menuCacheDir | Out-Null
+		Invoke-WebRequest 'https://raw.githubusercontent.com/bevry-vibes/skills/main/scripts/menu.ps1' -OutFile $menuCache
+	}
+	$menuPath = $menuCache
 }
 . $menuPath
 if (-not (Get-Command Read-MenuChoice -ErrorAction SilentlyContinue)) {
-	Write-Host "$($S.Failure)Failed to load Read-MenuChoice from menu.ps1.$($S.Reset)"
+	Write-Host "$($S.Failure)Read-MenuChoice did not arrive from the shared menu at $menuPath.$($S.Reset)"
 	exit 1
 }
 
