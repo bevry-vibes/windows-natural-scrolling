@@ -10,9 +10,6 @@ trim_trailing_whitespace = true
 insert_final_newline = false
 indent_style = tab
 
-# CUSTOM
-max_line_length = off
-
 [{*.mk,*.py}]
 indent_style = tab
 indent_size = 4
@@ -27,3 +24,9 @@ indent_size = 2
 
 [{*.json,*.lsrules}]
 insert_final_newline = true
+
+# =====================================
+# CUSTOM
+
+[*]
+max_line_length = off
