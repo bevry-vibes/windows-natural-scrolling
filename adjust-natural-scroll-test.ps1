@@ -1,6 +1,5 @@
 # adjust-natural-scroll-test.ps1 - function-level tests for adjust-natural-scroll.ps1.
-# The real function definitions are AST-extracted from the script and exercised against a
-# scratch registry key under HKCU (no admin needed, nothing under HKLM is touched).
+# The real function definitions are AST-extracted from the script and exercised against a scratch registry key under HKCU (no admin needed, nothing under HKLM is touched).
 # Run:  pwsh ./adjust-natural-scroll-test.ps1
 $ErrorActionPreference = 'Stop'
 $scriptPath = Join-Path $PSScriptRoot 'adjust-natural-scroll.ps1'
